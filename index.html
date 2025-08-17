@@ -1,0 +1,138 @@
+import { useState, useEffect } from "react";
+import { Calendar, MapPin, Phone, Heart } from "lucide-react";
+import { motion } from "framer-motion";
+
+// --- Helper: compute remaining time parts (days/hours/minutes/seconds)
+function computeTimeLeft(targetMs, nowMs) {
+  const distance = Math.max(0, targetMs - nowMs);
+  const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+  return { days, hours, minutes, seconds };
+}
+
+// --- Lightweight runtime tests using console.assert (won't break the UI)
+function runTests() {
+  // 2 seconds remaining
+  let res = computeTimeLeft(2000, 0);
+  console.assert(
+    res.days === 0 && res.hours === 0 && res.minutes === 0 && res.seconds === 2,
+    "Test 1 failed: expected 0d 0h 0m 2s"
+  );
+
+  // 1d 2h 3m 4s remaining
+  const d = 1 * 24 * 60 * 60 * 1000;
+  const h = 2 * 60 * 60 * 1000;
+  const m = 3 * 60 * 1000;
+  const s = 4 * 1000;
+  res = computeTimeLeft(d + h + m + s, 0);
+  console.assert(
+    res.days === 1 && res.hours === 2 && res.minutes === 3 && res.seconds === 4,
+    "Test 2 failed: expected 1d 2h 3m 4s"
+  );
+
+  // Past target => clamped to zeros
+  res = computeTimeLeft(0, 1000);
+  console.assert(
+    res.days === 0 && res.hours === 0 && res.minutes === 0 && res.seconds === 0,
+    "Test 3 failed: expected clamp to zero"
+  );
+}
+if (typeof window !== "undefined") runTests();
+
+export default function DawatENikah() {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  // Countdown Timer
+  useEffect(() => {
+    const weddingDateMs = new Date("2025-08-28T11:00:00").getTime(); // 11:00 AM local time
+    const tick = () => setTimeLeft(computeTimeLeft(weddingDateMs, Date.now()));
+    tick(); // initialize immediately to avoid undefined on first render
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white text-gray-800">
+      {/* Hero Section */}
+      <header className="text-center py-10 px-4">
+        <motion.h1
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-4xl font-bold text-pink-700"
+        >
+          Dawat - e - Nikah
+        </motion.h1>
+        <p className="mt-2 text-md text-gray-600 italic">
+          In the name of Allah, the Most Gracious, the Most Merciful
+        </p>
+        <p className="mt-4 text-md text-pink-700 font-semibold">
+          Al - Quran (78:8) "And We created you in pairs" - وَخَلَقْنَاكُمْ أَزْوَاجًا
+        </p>
+        <p className="mt-2 text-gray-700">
+          Mrs. Halima Bi Abdul Gani Barmare. <br />
+          Request the Honor of your presence at their grandson Nikah
+        </p>
+        <p className="mt-4 text-lg text-gray-600 whitespace-pre-line">
+          <strong>Mubarak</strong>
+          {"\n"}(S/O Late. Zehra Bi Rauf Ali Barmare)
+          {"\n"}weds
+          {"\n"}<strong>Afreen</strong>
+          {"\n"}(D/o Mohd. Umar Hussain Gore)
+        </p>
+      </header>
+
+      {/* Countdown */}
+      <section className="text-center mb-8">
+        <h2 className="text-xl font-semibold text-pink-600 mb-4">Countdown to the Big Day</h2>
+        <div className="flex justify-center gap-4 text-gray-700 font-semibold">
+          <div>{timeLeft.days}d</div>
+          <div>{timeLeft.hours}h</div>
+          <div>{timeLeft.minutes}m</div>
+          <div>{timeLeft.seconds}s</div>
+        </div>
+      </section>
+
+      {/* Invitation Card */}
+      <main className="grid place-items-center px-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8 }}
+          className="max-w-xl bg-white shadow-2xl rounded-2xl border border-pink-200 p-6 text-center"
+        >
+          <h2 className="text-2xl font-semibold text-pink-600 mb-4">Insha Allah</h2>
+          <p className="text-gray-700 mb-2">Thursday, 28th August 2025</p>
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <Calendar className="w-5 h-5 text-pink-600" />
+            <span>Nikah: 11:00 AM</span>
+          </div>
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <MapPin className="w-5 h-5 text-pink-600" />
+            <span>
+              AMAN COMPLEX MASJID.
+              Aman Complex, Shivaji Nagar, Dargah Road, Amrut Nagar, Mumbra-400612.
+            </span>
+          </div>
+          <div className="flex items-center justify-center gap-2 mb-4">
+            <Phone className="w-5 h-5 text-pink-600" />
+            <span>+91 86556 41718</span>
+          </div>
+          <p className="text-gray-600 text-sm mt-4">
+            With best compliments from Barmare & Gore Family, All relatives & friends.
+          </p>
+        </motion.div>
+      </main>
+
+      {/* Footer */}
+      <footer className="text-center mt-10 py-6 border-t border-gray-200">
+        <p className="flex items-center justify-center gap-2 text-sm text-gray-500">
+          Hosted with <Heart className="w-4 h-4 text-pink-500" /> by Rauf Ali Barmare & Mohd. Umar Hussain Gore & Family
+        </p>
+        <p className="text-xs text-gray-400 mt-2">© All rights reserved | Crafted by Shahalam Khan</p>
+      </footer>
+    </div>
+  );
+}
