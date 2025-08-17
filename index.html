@@ -43,11 +43,17 @@ if (typeof window !== "undefined") runTests();
 
 export default function DawatENikah() {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [isOver, setIsOver] = useState(false);
 
   // Countdown Timer
   useEffect(() => {
     const weddingDateMs = new Date("2025-08-28T11:00:00").getTime(); // 11:00 AM local time
-    const tick = () => setTimeLeft(computeTimeLeft(weddingDateMs, Date.now()));
+    const tick = () => {
+      const now = Date.now();
+      const diff = computeTimeLeft(weddingDateMs, now);
+      setTimeLeft(diff);
+      if (weddingDateMs - now <= 0) setIsOver(true);
+    };
     tick(); // initialize immediately to avoid undefined on first render
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
@@ -87,12 +93,18 @@ export default function DawatENikah() {
       {/* Countdown */}
       <section className="text-center mb-8">
         <h2 className="text-xl font-semibold text-pink-600 mb-4">Countdown to the Big Day</h2>
-        <div className="flex justify-center gap-4 text-gray-700 font-semibold">
-          <div>{timeLeft.days}d</div>
-          <div>{timeLeft.hours}h</div>
-          <div>{timeLeft.minutes}m</div>
-          <div>{timeLeft.seconds}s</div>
-        </div>
+        {isOver ? (
+          <p className="text-lg font-bold text-green-600">
+            Alhamdulillah Nikah has begun — please be seated
+          </p>
+        ) : (
+          <div className="flex justify-center gap-4 text-gray-700 font-semibold">
+            <div>{timeLeft.days}d</div>
+            <div>{timeLeft.hours}h</div>
+            <div>{timeLeft.minutes}m</div>
+            <div>{timeLeft.seconds}s</div>
+          </div>
+        )}
       </section>
 
       {/* Invitation Card */}
